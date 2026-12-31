@@ -15,7 +15,7 @@ from PIL import Image
 
 MODEL_PATH = os.getenv("DEEPTRACE_IMAGE_MODEL_PATH", "").strip()
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-_CLASSES = ["real", "fake"]
+_CLASSES = ["fake", "real"]
 _model: nn.Module | None = None
 _transform = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -56,8 +56,8 @@ def predict_image(path: str) -> dict:
         "model": "EfficientNet-B0 (project-trained checkpoint)",
         "prediction": _CLASSES[predicted_index],
         "probabilities": {
-            "real": round(float(probabilities[0]), 4),
-            "fake": round(float(probabilities[1]), 4),
+            "fake": round(float(probabilities[0]), 4),
+            "real": round(float(probabilities[1]), 4),
         },
         "device": str(DEVICE),
         "warning": "Model scores are not proof. Validate on independent data and report dataset limitations."
