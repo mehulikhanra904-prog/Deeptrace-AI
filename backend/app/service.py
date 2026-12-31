@@ -5,6 +5,7 @@ import mimetypes
 import numpy as np
 
 from .detectors.image import analyze_image
+from .detectors.ml_image import predict_image
 from .detectors.audio import analyze_audio
 from .detectors.video import analyze_video
 
@@ -20,6 +21,22 @@ def analyze_file(path: str, original_name: str) -> dict:
 
     if ext in IMAGE:
         modality, signals = "image", analyze_image(path)
+        try:
+            ml_result = predict_image(path)
+            fake_probability = ml_result["probabilities"]["fake"]
+            signals.append({
+                "name": "Trained EfficientNet-B0 classifier",
+                "score": round(float(fake_probability), 3),
+                "explanation": "Model-estimated fake-class score from a project-trained classifier. This is not a calibrated probability or proof.",
+                "observed": f"Prediction: {ml_result['prediction']} | fake score: {fake_probability:.1%} | real score: {ml_result['probabilities']['real']:.1%}"
+            })
+        except (FileNotFoundError, ImportError, RuntimeError) as exc:
+            signals.append({
+                "name": "Trained image classifier",
+                "score": None,
+                "explanation": "No trained model prediction was produced. Baseline forensic heuristics remain available.",
+                "observed": str(exc)
+            })
     elif ext in AUDIO:
         modality, signals = "audio", analyze_audio(path)
     elif ext in VIDEO:
